@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>i标签 · 网络资源宝藏</title>
+  <meta name="description" content="i标签导航页：可切换多种搜索引擎，左侧分类目录，收录常用、开发、AI、视频、购物、生活等精选网站。" />
+  <meta name="theme-color" content="#0f1115" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%234f8cff'/%3E%3Ctext x='16' y='23' font-size='20' font-family='Arial' font-weight='700' fill='%23fff' text-anchor='middle'%3Ei%3C/text%3E%3C/svg%3E" />
+  <!-- AGNES:HEAD_EXTRA -->
+  <style>
+  :root{
+    --bg:#0f1115;
+    --bg-soft:#151821;
+    --panel:#181b24;
+    --panel-hover:#1f2331;
+    --line:#262b38;
+    --text:#e8ebf2;
+    --muted:#8b93a7;
+    --accent:#4f8cff;
+    --accent-soft:rgba(79,140,255,.14);
+    --radius:14px;
+    --shadow:0 8px 30px rgba(0,0,0,.35);
+    --font:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:var(--font);
+    background:
+      radial-gradient(900px 500px at 12% -10%, rgba(79,140,255,.16), transparent 60%),
+      radial-gradient(800px 500px at 95% 0%, rgba(120,90,255,.12), transparent 55%),
+      var(--bg);
+    color:var(--text);
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+    font-size:15px;
+    line-height:1.6;
+  }
+  a{color:inherit;text-decoration:none}
+  button,input{font-family:inherit;font-size:inherit;color:inherit}
+  ::selection{background:rgba(79,140,255,.35)}
+
+  .app{
+    max-width:1240px;
+    margin:0 auto;
+    padding:28px 24px 48px;
+  }
+
+  /* 顶栏 */
+  .topbar{
+    display:flex;align-items:center;justify-content:space-between;
+    gap:16px;margin-bottom:36px;
+  }
+  .brand{display:flex;align-items:center;gap:10px;font-weight:600;letter-spacing:.3px}
+  .brand-mark{
+    width:30px;height:30px;border-radius:9px;
+    background:linear-gradient(135deg,var(--accent),#7a5cff);
+    display:grid;place-items:center;font-size:15px;font-weight:700;color:#fff;
+    box-shadow:0 4px 14px rgba(79,140,255,.35);
+  }
+  .brand span{font-size:16px}
+  .topbar-meta{display:flex;align-items:center;gap:14px;color:var(--muted);font-size:13px}
+  .clock{font-variant-numeric:tabular-nums;color:#c7cddd}
+
+  /* 搜索引擎区 */
+  .search-wrap{max-width:760px;margin:0 auto 30px;text-align:center}
+
+  .search-box{
+    display:flex;align-items:center;gap:10px;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:8px 10px 8px 14px;
+    box-shadow:var(--shadow);
+    transition:border-color .18s, box-shadow .18s;
+  }
+  .search-box:focus-within{
+    border-color:rgba(79,140,255,.7);
+    box-shadow:0 0 0 4px var(--accent-soft), var(--shadow);
+  }
+  .engine-picker{position:relative;flex:0 0 auto}
+  .engine-btn{
+    display:flex;align-items:center;gap:8px;
+    background:var(--bg-soft);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:9px 12px;
+    cursor:pointer;
+    font-size:14px;
+    transition:background .18s,border-color .18s;
+    white-space:nowrap;
+  }
+  .engine-btn:hover{background:var(--panel-hover);border-color:#33405a}
+  .engine-dot{width:8px;height:8px;border-radius:50%;flex:0 0 auto}
+  .caret{
+    width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;
+    border-top:5px solid var(--muted);transition:transform .18s;
+  }
+  .engine-picker[aria-expanded="true"] .caret{transform:rotate(180deg)}
+
+  .engine-menu{
+    position:absolute;left:0;top:calc(100% + 8px);
+    min-width:190px;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:6px;
+    box-shadow:var(--shadow);
+    z-index:40;
+    display:none;
+  }
+  .engine-menu.open{display:block;animation:pop .14s ease}
+  @keyframes pop{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+  .engine-option{
+    display:flex;align-items:center;gap:10px;width:100%;
+    background:transparent;border:0;border-radius:8px;
+    padding:9px 10px;cursor:pointer;text-align:left;font-size:14px;color:#cfd5e4;
+  }
+  .engine-option:hover{background:var(--panel-hover);color:#fff}
+  .engine-option.active{background:var(--accent-soft);color:#fff}
+  .engine-option .check{margin-left:auto;color:var(--accent);font-size:12px;opacity:0}
+  .engine-option.active .check{opacity:1}
+
+  .search-input{
+    flex:1 1 auto;
+    min-width:0;
+    background:transparent;border:0;outline:none;
+    padding:9px 4px;font-size:15px;color:var(--text);
+  }
+  .search-input::placeholder{color:#697088}
+  .search-actions{display:flex;gap:8px;flex:0 0 auto}
+  .btn-primary{
+    background:linear-gradient(135deg,var(--accent),#6a6bff);
+    border:0;border-radius:10px;padding:10px 18px;
+    color:#fff;font-weight:600;cursor:pointer;font-size:14px;
+    transition:transform .15s,filter .18s;
+  }
+  .btn-primary:hover{filter:brightness(1.08)}
+  .btn-primary:active{transform:scale(.97)}
+  .brand:hover{color:#fff}
+  .brand:hover .brand-mark{filter:brightness(1.1)}
+  .ip-info{
+    color:#aab3c7;font-size:13px;font-variant-numeric:tabular-nums;
+    max-width:60vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+
+  /* 主体：左侧目录 + 右侧内容 */
+  .layout{
+    display:grid;
+    grid-template-columns:236px minmax(0,1fr);
+    gap:22px;
+    align-items:start;
+  }
+  .sidebar{
+    position:sticky;top:22px;
+    background:linear-gradient(180deg,var(--panel),#14161d);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:12px;
+  }
+  .sidebar-head{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:6px 8px 12px;color:var(--muted);font-size:12px;letter-spacing:1px;
+  }
+  .sidebar-head strong{color:#dfe4ef;font-size:13px;letter-spacing:.5px}
+  .cat-list{list-style:none;display:flex;flex-direction:column;gap:2px}
+  .cat-item{border-radius:9px;overflow:hidden}
+  .cat-btn{
+    width:100%;display:flex;align-items:center;gap:8px;
+    background:transparent;border:0;border-radius:9px;
+    padding:8px 10px;cursor:pointer;color:#c3cadb;font-size:13.5px;
+    transition:background .16s,color .16s;
+  }
+  .cat-btn:hover{background:var(--panel-hover);color:#fff}
+  .cat-item.open > .cat-btn{background:var(--accent-soft);color:#fff}
+  .cat-icon{
+    width:18px;text-align:center;font-size:13px;flex:0 0 auto;
+  }
+  .cat-name{flex:1;text-align:left;font-weight:500}
+  .cat-caret{
+    width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;
+    border-top:5px solid #5e677c;transition:transform .2s;flex:0 0 auto;
+  }
+  .cat-item.open .cat-caret{transform:rotate(180deg);border-top-color:var(--accent)}
+
+  /* 右侧站点面板：紧凑小方卡，只显示名称 */
+  .content{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(138px,1fr));
+    gap:8px;
+    align-content:start;
+  }
+  .card{
+    height:40px;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:9px;
+    padding:0 8px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:13px;font-weight:500;color:#dfe4ef;
+    line-height:1;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+
+  /* 无结果 */
+  .empty{
+    grid-column:1/-1;text-align:center;color:var(--muted);
+    padding:48px 16px;border:1px dashed var(--line);border-radius:var(--radius);
+  }
+
+  /* 移动端 */
+  .mobile-toggle{display:none}
+  @media (max-width: 900px){
+    .app{padding:20px 16px 40px}
+    .topbar{margin-bottom:26px}
+    .layout{grid-template-columns:1fr}
+    .sidebar{position:static}
+    .mobile-toggle{
+      display:flex;align-items:center;gap:8px;width:100%;
+      background:var(--panel);border:1px solid var(--line);border-radius:12px;
+      padding:12px 14px;cursor:pointer;color:#dfe4ef;font-size:14px;
+    }
+    .cat-list-wrap{display:none;margin-top:10px}
+    .sidebar.expanded .cat-list-wrap{display:block}
+    .search-actions .btn-primary{padding:10px 14px}
+  }
+  @media (max-width: 520px){
+    .search-box{flex-wrap:wrap;padding:10px}
+    .search-input{order:3;width:100%;flex:1 1 100%;padding:10px 6px}
+    .engine-picker{flex:1 1 auto}
+    .engine-btn{width:100%;justify-content:space-between}
+    .search-actions{flex:0 0 auto}
+    .content{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+  }
+
+  /* 底部 */
+  .site-footer{
+    margin-top:40px;padding-top:22px;border-top:1px solid var(--line);
+    display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;
+    color:#6d7689;font-size:12.5px;
+  }
+  .site-footer .foot-links{display:flex;gap:16px;flex-wrap:wrap}
+  .site-footer .foot-links a:hover{color:#c7cddd}
+  </style>
+</head>
+<body>
+  <div class="app">
+  <header class="topbar">
+    <a class="brand" href="./index.html" id="brandHome" title="回到首页">
+      <div class="brand-mark">i</div>
+      <span>i标签</span>
+    </a>
+    <div class="topbar-meta">
+      <span class="clock" id="clock">--:--:--</span>
+      <span class="ip-info" id="ipInfo">IP 定位中…</span>
+    </div>
+  </header>
+  <main>
+    <section class="search-wrap">
+    <form class="search-box" id="searchForm" autocomplete="off">
+      <div class="engine-picker" id="enginePicker" aria-expanded="false">
+        <button type="button" class="engine-btn" id="engineBtn" aria-haspopup="listbox" aria-expanded="false">
+          <span class="engine-dot" id="engineDot" style="background:#4f8cff"></span>
+          <span id="engineLabel">百度</span>
+          <span class="caret"></span>
+        </button>
+        <div class="engine-menu" id="engineMenu" role="listbox" aria-label="选择搜索引擎"></div>
+      </div>
+
+      <input class="search-input" id="searchInput" type="text" placeholder="输入关键词，按回车搜索…" aria-label="搜索关键词" />
+      <div class="search-actions">
+        <button class="btn-primary" type="submit">搜索</button>
+      </div>
+    </form>
+  </section>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar">
+      <button class="mobile-toggle" id="mobileToggle" type="button" aria-expanded="false">
+        <span>📂 网站分类目录</span>
+        <span class="cat-caret" style="margin-left:auto"></span>
+      </button>
+      <div class="cat-list-wrap" id="catListWrap">
+        <div class="sidebar-head"><strong>分类目录</strong><span id="catCount">—</span></div>
+        <ul class="cat-list" id="catList"></ul>
+      </div>
+    </aside>
+
+    <section aria-label="网站列表" style="min-width:0">
+      <div class="content" id="siteGrid"></div>
+    </section>
+  </div>
+    <!-- AGNES:SECTION:features -->
+    <!-- AGNES:SECTION:workflow -->
+    <!-- AGNES:SECTION:templates -->
+    <!-- AGNES:SECTION:testimonials -->
+    <!-- AGNES:SECTION:pricing -->
+    <!-- AGNES:SECTION:faq -->
+  </main>
+  <footer class="site-footer">
+    <span>© 2026 i标签 · 网络资源宝藏</span>
+    <div class="foot-links">
+      <a href="#" id="footPrev">上一页</a>
+      <a href="#" id="footNext">下一页</a>
+      <a href="./index.html" id="footHome">回到首页</a>
+    </div>
+  </footer>
+</div>
+  <script>
+(function () {
+  'use strict';
+
+  /* ---------- 搜索引擎配置 ---------- */
+  var ENGINES = [
+    { id: 'baidu',  name: '百度',       color: '#4f8cff', url: 'https://www.baidu.com/s?wd=' },
+    { id: 'bing',   name: '必应',       color: '#00a4a6', url: 'https://www.bing.com/search?q=' },
+    { id: 'google', name: '谷歌',       color: '#ea4335', url: 'https://www.google.com/search?q=' },
+    { id: 'sogou',  name: '搜狗',       color: '#fb6a2a', url: 'https://www.sogou.com/web?query=' },
+    { id: 'so360',  name: '360搜索',    color: '#2bb24c', url: 'https://www.so.com/s?q=' },
+    { id: 'ddg',    name: 'DuckDuckGo', color: '#de5833', url: 'https://duckduckgo.com/?q=' },
+    { id: 'bilibili', name: 'B站搜索',  color: '#fb7299', url: 'https://search.bilibili.com/all?keyword=' },
+    { id: 'zhihu',  name: '知乎搜索',   color: '#1772f6', url: 'https://www.zhihu.com/search?q=' }
+  ];
+
+  /* 关键词标签区已移除 */
+
+  /* ---------- 网址目录数据（来源：chaojiang28.github.io 与 /1） ---------- */
+  var CATEGORIES = [
+    {
+      id: 'c1', icon: '', name: "导航 · 在线工具",
+      sites: [
+        { name: "坚果云", url: "https://www.jianguoyun.com" },
+        { name: "CC宝盒", url: "https://ccbaohe.com" },
+        { name: "酷啦鱼", url: "https://www.kulayu.com" },
+        { name: "快导航", url: "https://www.hifast.cn" },
+        { name: "搜酷站", url: "https://www.soukuzhan.com" },
+        { name: "菜鸟工具1", url: "https://www.jyshare.com" },
+        { name: "菜鸟工具2", url: "https://c.runoob.com" },
+        { name: "孟坤工具箱", url: "http://tool.mkblog.cn" },
+        { name: "笔点", url: "https://www.bidianer.com" },
+        { name: "办公人导航", url: "https://www.bgrdh.com" },
+        { name: "改图鸭", url: "https://www.gaituya.com" },
+        { name: "搜网盘", url: "https://www.swangpan.com" },
+        { name: "贝贝工具站", url: "https://xbeibeix.com" },
+        { name: "临时邮箱", url: "https://temp-mailbox.com/zh" },
+        { name: "有信云短信", url: "https://www.zusms.com" },
+        { name: "虚拟接码平台", url: "https://sms-activate.io/cn" },
+        { name: "图床", url: "https://picui.cn/upload" },
+      ]
+    },
+    {
+      id: 'c2', icon: '', name: "在线电影 · 电视",
+      sites: [
+        { name: "ddys正", url: "https://ddys.io" },
+        { name: "ddys", url: "https://ddys24.com" },
+        { name: "毒舌电影", url: "https://dl.dushe03.com/" },
+        { name: "好好看", url: "https://www.hhkan0.com/" },
+        { name: "gimytv", url: "https://gimytv.ai/" },
+        { name: "奈飞工厂(科)", url: "https://www.netflixgc.com/" },
+        { name: "努努影院", url: "https://nnyy.in/" },
+        { name: "茶杯狐", url: "https://www.cupfox2025.com/" },
+        { name: "茶杯虎", url: "https://www.725998.com" },
+        { name: "FreeOk", url: "https://freeokzh.com" },
+        { name: "蛋蛋赞影院", url: "https://www.dandanzan.club" },
+        { name: "ya奈飞", url: "https://nfgc.tv/" },
+        { name: "追剧影视", url: "https://zjuys.com" },
+        { name: "Vidhub视频库", url: "https://vidhub.link" },
+        { name: "天狼影院", url: "https://bjmch168.com" },
+        { name: "看看屋", url: "https://www.kkw361.com" },
+        { name: "西瓜影院", url: "https://www.stockingsdiary.com/" },
+        { name: "七七", url: "https://www.qiqi89.com/" },
+      ]
+    },
+    {
+      id: 'c3', icon: '', name: "软件下载 · 脚本",
+      sites: [
+        { name: "果核剥壳", url: "https://www.ghxi.com" },
+        { name: "视频(科)", url: "https://www.bitchute.com/all" },
+        { name: "吾爱破解", url: "https://www.52pojie.cn" },
+        { name: "多多软件站", url: "https://www.ddooo.com" },
+        { name: "国外软件", url: "https://sourceforge.net/software/" },
+        { name: "HotPE", url: "https://down.hotpe.top/" },
+        { name: "系统之家", url: "https://www.xitongzhijia.net" },
+        { name: "系统迷", url: "https://www.xitmi.com" },
+        { name: "系统下载", url: "http://www.xtxzb.com/forum.php" },
+        { name: "Crx搜搜", url: "https://www.crxsoso.com/webstore/category/extensions" },
+        { name: "插件小屋", url: "https://www.chajianxw.com" },
+        { name: "扩展坞", url: "https://extensiondock.com/cn" },
+        { name: "softonic插件", url: "https://www.softonic.ru" },
+        { name: "油猴", url: "https://www.tampermonkey.net" },
+        { name: "源仓库", url: "http://www.yckceo.com/" },
+        { name: "MultiTTS下载", url: "https://www.xitmi.com/11313.html" },
+        { name: "各种模板", url: "https://duososo.com" },
+      ]
+    },
+    {
+      id: 'c4', icon: '', name: "AIGC",
+      sites: [
+        { name: "即梦外(科)", url: "https://dreamina.capcut.com/ai-tool/home/?ref=producthunt" },
+        { name: "Grok(科)", url: "https://grok.com/" },
+        { name: "Krea AI(科)", url: "https://www.krea.ai/app" },
+        { name: "free AI", url: "https://www.opheliaai.cc/zh-Hant/text-to-image" },
+        { name: "香蕉/刷新", url: "https://visualgpt.io/ai-image-generator" },
+        { name: "生图/刷新", url: "https://imagegeneratorai.io" },
+        { name: "Venice", url: "https://venice.ai/chat" },
+        { name: "免费图生图", url: "https://aiimagetoimage.io/" },
+        { name: "t2i(科)N", url: "https://createvision.ai" },
+        { name: "t2i(科)N", url: "https://pictoflux.com/zh" },
+        { name: "AI语音生成", url: "https://speechgen.io/zh/" },
+        { name: "免费音效库", url: "https://pixabay.com/zh/" },
+        { name: "文字转音效", url: "https://tiktokvoice.net/zh/sounds-effect" },
+        { name: "文字转语音", url: "https://ai-speaker.net" },
+        { name: "文本转声音", url: "https://gensfx.com/?utm_source=ai-bot.cn" },
+        { name: "文本转语音", url: "https://freetts.cn" },
+        { name: "随机TTS", url: "https://www.modelscope.cn/studios/henjicc/ChatTTS" },
+        { name: "固定TTS", url: "https://www.modelscope.cn/studios/Qwen/Qwen3-TTS-Demo" },
+        { name: "情感TTS", url: "https://www.modelscope.cn/studios/Cherrytest/Qwen3-TTS" },
+        { name: "向量TTS", url: "https://www.modelscope.cn/studios/IndexTeam/IndexTTS-2-Demo" },
+        { name: "向量TTS加速", url: "https://www.modelscope.cn/studios/xmccln/IndexTTS-2-Demo" },
+        { name: "指令TTS", url: "https://www.modelscope.cn/studios/gswyhq/GLM-TTS" },
+        { name: "指令TTS登录", url: "https://www.modelscope.cn/studios/Qwen/Qwen3-TTS" },
+        { name: "Lora训练", url: "https://modelscope.cn/studios/DiffSynth-Studio/Z-Image-i2L" },
+        { name: "歌曲生成", url: "https://www.modelscope.cn/studios/hicicada/music_AMD" },
+        { name: "2512-Turbo", url: "https://modelscope.cn/studios/kelseye/Qwen-Image-2512-Turbo-LoRA-Demo" },
+        { name: "Z-image", url: "https://www.modelscope.cn/studios/gswyhq/Z-Image" },
+        { name: "Qwen2.0", url: "https://www.modelscope.cn/studios/Qwen/Qwen-Image-2.0-pro" },
+        { name: "Zi快(科)", url: "https://huggingface.co/spaces/mrfakename/Z-Image-Turbo" },
+        { name: "Omni", url: "https://www.modelscope.cn/studios/Le0jc002/OmniGen2" },
+        { name: "FLUX文生图", url: "https://www.modelscope.cn/studios/AI-ModelScope/flux" },
+        { name: "美团文图生图", url: "https://www.modelscope.cn/studios/wwwzhouhui/LongCat-Image" },
+        { name: "FLUX文生图(EN)", url: "https://www.modelscope.cn/studios/Le0jc002/FLUX.1-RealismLora" },
+        { name: "30次(科)", url: "https://funy.ai" },
+        { name: "图片盲盒", url: "https://www.modelscope.cn/studios/AI-ModelScope/MAILANDLoRAPK" },
+        { name: "SD3.5", url: "https://www.modelscope.cn/studios/AI-ModelScope/stable-diffusion-3.5-large-turbo" },
+        { name: "t2i快免无", url: "https://perchance.org/image-generator-professional" },
+        { name: "3D相机", url: "https://www.modelscope.cn/studios/AI-ModelScope/qwen-image-multiple-angles-3d-camera" },
+        { name: "生图、视频", url: "https://www.modelscope.cn/studios/PAI/EasyAnimate" },
+        { name: "文生视频", url: "https://www.modelscope.cn/studios/VoidOc/HunyuanVideo_Demo" },
+        { name: "Wan2.2视频", url: "https://www.modelscope.cn/studios/geekane/FramePack" },
+        { name: "i2v慢", url: "https://aivideomaker.ai/zh" },
+        { name: "VEO3.1", url: "https://veoaifree.com/nano-banana-ulimited-ai-image-generator/" },
+        { name: "LTX2视频", url: "https://www.modelscope.cn/studios/gswyhq/LTX-2" },
+        { name: "S2V HD", url: "https://www.modelscope.cn/studios/gswyhq/InfiniteTalk" },
+        { name: "S2V", url: "https://www.modelscope.cn/studios/gswyhq/SadTalker" },
+        { name: "Comfy S2V", url: "https://docs.comfy.org/zh/tutorials/video/wan/wan2-2-s2v" },
+        { name: "生视频", url: "https://www.pixelbin.io/ai-tools/video-generator" },
+        { name: "banana(科)", url: "https://geminigen.ai" },
+        { name: "图生图", url: "https://www.image2image.ai/zh" },
+        { name: "扁平AI", url: "https://flatai.org/" },
+        { name: "nsfw(科)", url: "https://creazilla.com/zh-cn" },
+        { name: "文本AI", url: "https://free.stockai.trade" },
+        { name: "GPT5文本AI", url: "https://aifreeforever.com" },
+        { name: "文本AI", url: "https://app.unlimitedai.chat/zh" },
+        { name: "文本AI", url: "https://chatmoe.cn" },
+        { name: "choose-car", url: "https://free.xyhelper.cn/list" },
+        { name: "EasyGPT5", url: "https://easy.site.llm99.com/" },
+        { name: "Z-image", url: "https://freeimageai.org/zh-cn" },
+        { name: "Z-image", url: "https://www.ryrob.com/ai-image-generator/" },
+        { name: "Z-image", url: "https://muryou-aigazou.com/" },
+        { name: "Z-image", url: "https://raphaelai.org/" },
+        { name: "nsfw仅英(科)", url: "https://perchance.org/ai-image-generator-no-sign-up-required" },
+        { name: "nsfw t2i", url: "https://skyfortress.dev/" },
+        { name: "nsfw(美科)", url: "https://deepdreamgenerator.com/generate" },
+        { name: "仅banana", url: "https://notegpt.io/ai-image-generator" },
+        { name: "perchance", url: "https://perchance.org/ai-text-to-image-generator" },
+        { name: "Craiyon(科)", url: "https://www.craiyon.com/en" },
+        { name: "欢马生图", url: "https://happyhorseai.art/zh" },
+        { name: "freegen ZI", url: "https://freegen.app" },
+        { name: "2925 F…4**", url: "https://digen.ai/" },
+        { name: "Meta 2925 F4*", url: "https://www.meta.ai" },
+        { name: "libTV 184", url: "https://www.liblib.tv" },
+        { name: "换脸", url: "https://voidmagic.ai/" },
+        { name: "改图", url: "https://ezcreate.ai/" },
+        { name: "生图(科)", url: "https://ezmaker.ai/" },
+        { name: "生图(科)", url: "https://aitubo.ai/free-ai-image-generator/" },
+        { name: "nsfw科Z", url: "https://www.nsfwlover.com/nsfw-ai-image-generator" },
+        { name: "nsfw", url: "https://stuffer.ai" },
+      ]
+    },
+    {
+      id: 'c5', icon: '', name: "1页 · 书籍",
+      sites: [
+        { name: "书格-古籍", url: "https://new.shuge.org" },
+        { name: "道人家", url: "https://www.daorenjia.com" },
+        { name: "秘术网", url: "https://zhms8.com" },
+        { name: "寂寞红山图书馆", url: "http://www.360doc.com/userhome.aspx?userid=72341047" },
+        { name: "静观若止 图书馆", url: "http://www.360doc.com/userhome/35156744" },
+        { name: "气功之巅", url: "https://chinaqigong.com/?296401" },
+        { name: "道门点滴", url: "https://blog.csdn.net/fgwf1/article/details/382462" },
+        { name: "小说搜索", url: "https://www.owlook.com.cn" },
+        { name: "阿拉伯mp3(科)", url: "https://www.arabmelody.net" },
+        { name: "33音乐", url: "https://www.33ve.com" },
+      ]
+    },
+    {
+      id: 'c6', icon: '', name: "1页 · 网络",
+      sites: [
+        { name: "2925无限邮", url: "https://www.2925.com/login/" },
+        { name: "tutamail", url: "https://tuta.com/zh-hans" },
+        { name: "ip查询(内)", url: "https://ip.900cha.com/" },
+        { name: "ip查询(外)", url: "https://whoer.net/zh" },
+        { name: "IP、DNS", url: "https://ipleak.net/" },
+        { name: "全球测速", url: "http://speed.do/" },
+        { name: "公共DNS", url: "https://dns.icoa.cn/world/" },
+        { name: "CF群", url: "https://t.me/s/warpplus" },
+        { name: "ip125", url: "https://ip125.com/" },
+        { name: "网络检测", url: "https://www.browserscan.net/zh" },
+        { name: "Tor官网", url: "https://bridges.torproject.org" },
+        { name: "Tor网桥测速", url: "https://metrics.torproject.org/rs.html" },
+      ]
+    },
+    {
+      id: 'c7', icon: '', name: "1页 · 引擎",
+      sites: [
+        { name: "yandex", url: "https://yandex.ru/video/" },
+        { name: "duckduckgo", url: "https://duckduckgo.com" },
+        { name: "Yep+AI", url: "https://yep.com" },
+        { name: "metager", url: "https://metager.de" },
+        { name: "Mojeek", url: "https://www.mojeek.co.uk" },
+        { name: "Onion", url: "https://onion.live" },
+        { name: "Qwant", url: "https://search.fuyeor.com/zh-cn/Qwant" },
+        { name: "秘塔AI搜索", url: "https://metaso.cn/" },
+      ]
+    },
+    {
+      id: 'c8', icon: '', name: "1页 · 在线",
+      sites: [
+        { name: "爱一帆(科)", url: "https://www.iyf.tv/" },
+        { name: "小宝影院", url: "https://www.xiaobaoyy.com/" },
+        { name: "哒哒4K影视", url: "https://www.da4k.com/" },
+        { name: "爱迪影视", url: "https://adys.tv/" },
+        { name: "金牌影院", url: "https://jpyy2.com/" },
+        { name: "泥巴影院", url: "https://www.nbtvv.com/" },
+        { name: "CN影院", url: "https://cnystv.com/" },
+        { name: "努努影院", url: "https://nnyy.in/" },
+        { name: "唐人街电影网站", url: "https://www.chinatownfilm.com/" },
+        { name: "欧乐影院", url: "https://www.olevod.com/" },
+        { name: "大师兄影视", url: "https://mengdm.vip/" },
+        { name: "独播库", url: "https://www.duboku.tv/" },
+        { name: "奈菲影视", url: "https://www.nfyingshi.com/" },
+        { name: "星辰影院", url: "https://www.xc8j.com/" },
+        { name: "袋鼠影视", url: "https://dsdytv.com/" },
+        { name: "大大影院", url: "https://www.fofoyy.com/" },
+        { name: "影视TV", url: "https://yingshi.tv/" },
+        { name: "清风影院", url: "https://www.mcoun.com/" },
+        { name: "老地方影院", url: "https://www.laodifang.tv/" },
+        { name: "可爱TV", url: "https://keai.cm/" },
+        { name: "ihavenotv", url: "https://ihavenotv.com/" },
+        { name: "天堂影院", url: "https://www.ttyy9.tv/" },
+        { name: "明星影院", url: "https://mxvod.com/" },
+        { name: "极速电影", url: "https://32d.cc/" },
+      ]
+    },
+    {
+      id: 'c9', icon: '', name: "1页 · AI",
+      sites: [
+        { name: "接口1", url: "https://www.28283.com/news/451965.html" },
+        { name: "接口2", url: "https://www.cnblogs.com/johnjackson/p/17082254.html" },
+        { name: "接口3", url: "https://www.jayclub.cc/7666.html" },
+        { name: "接口4", url: "https://uzbox.com/tech/tvbox-jiekou.html" },
+        { name: "接口5", url: "http://www.hua126.com/news/195170.html" },
+        { name: "接口6", url: "https://duo.hz.cz/box/api/" },
+        { name: "接口7", url: "https://www.52pojie.cn/thread-1850707-1-1.html" },
+        { name: "接口8", url: "https://raw.liucn.cc/box" },
+        { name: "讴歌多仓", url: "https://tv.nxog.top" },
+        { name: "盒子app", url: "http://www.wmsio.cn" },
+        { name: "小宇资源", url: "https://www.kacao.net" },
+        { name: "磁力管家apk", url: "https://thewind.xyz" },
+        { name: "电视直播", url: "https://www.122411.com" },
+        { name: "网络电视", url: "http://www.tvyan.com/" },
+        { name: "米粒分享", url: "https://yimili.net" },
+        { name: "AI大全", url: "https://www.toolify.ai/zh/" },
+        { name: "AI神器大全", url: "https://aishenqi.net/" },
+        { name: "AI工具箱", url: "https://ai-kit.cn/" },
+        { name: "MeoAI平台", url: "https://www.meoai.net/favorites/ai-free-tools" },
+      ]
+    },
+    {
+      id: 'c10', icon: '', name: "1页 · 在线",
+      sites: [
+        { name: "VK", url: "https://vk.ru" },
+        { name: "Snap外网视频", url: "https://www.snapchat.com" },
+        { name: "Invidious(科)", url: "https://redirect.invidious.io/" },
+        { name: "海外影辑", url: "https://netflixhz.com/free-movie-websites/" },
+        { name: "视频解析下载", url: "https://superparse.com" },
+        { name: "视频解析下载", url: "https://saveclips.org" },
+        { name: "去水印", url: "https://magiceraser.org/remove-watermark-from-video/" },
+        { name: "6V电影", url: "https://www.6vdy.org" },
+        { name: "杰士凡电影下载", url: "https://m.jiesfan.com/" },
+        { name: "电影港", url: "https://www.dygang.cc" },
+        { name: "好恐怖电影下载", url: "https://www.haokongbu123.com" },
+        { name: "音范丝4k下载", url: "https://www.yinfans.me" },
+        { name: "酷吧电影下载", url: "https://www.kubady2.com" },
+        { name: "无版权（CN）", url: "https://www.pexels.com/videos/" },
+        { name: "无版权（EN）", url: "https://pixabay.com" },
+        { name: "无版权4K视频", url: "https://www.videvo.net" },
+        { name: "无版权素材", url: "https://www.openfootage.net" },
+        { name: "奇迹小说", url: "https://www.qijizuopin.com/" },
+      ]
+    },
+    {
+      id: 'c11', icon: '', name: "1页 · 其他",
+      sites: [
+        { name: "悠悠下载网", url: "https://www.yoyone.com" },
+        { name: "万年历", url: "https://mobile.51wnl-cq.com/huangli_tab_h5" },
+        { name: "知网查重", url: "https://www.cnkipaper.com" },
+        { name: "大雅查重", url: "https://user.dayainfo.com/show/login" },
+        { name: "机场推荐", url: "https://jichangtuijian.com" },
+        { name: "节点1", url: "https://www.freeclashnode.com" },
+        { name: "节点2", url: "https://oneclash.cc" },
+        { name: "节点3", url: "https://v2rayshare.com" },
+        { name: "节点4", url: "https://openproxylist.com/v2ray" },
+        { name: "节点5", url: "https://www.v2raydog.com" },
+        { name: "米贝节点", url: "https://www.mibei77.com" },
+        { name: "github节点1", url: "https://github.com/ripaojiedian/freenode" },
+        { name: "github节点2", url: "https://github.com/aiboboxx/v2rayfree" },
+        { name: "github节点3", url: "https://github.com/mfuu/v2ray" },
+        { name: "V2Nodes", url: "https://zh.v2nodes.com/servers/11932619/" },
+        { name: "V2ray组群", url: "https://dapei0402.github.io" },
+        { name: "socks列表", url: "https://francevpn.github.io" },
+        { name: "Gate列表", url: "https://www.vpngate.net/cn/sites.aspx" },
+        { name: "CF-EDT导航", url: "https://bestcf.pages.dev" },
+        { name: "uuid", url: "https://1024tools.com/uuid" },
+      ]
+    }
+  ];
+
+  /* ---------- DOM 引用 ---------- */
+  var enginePicker = document.getElementById('enginePicker');
+  var engineBtn = document.getElementById('engineBtn');
+  var engineMenu = document.getElementById('engineMenu');
+  var engineLabel = document.getElementById('engineLabel');
+  var engineDot = document.getElementById('engineDot');
+  var searchForm = document.getElementById('searchForm');
+  var searchInput = document.getElementById('searchInput');
+  var ipInfo = document.getElementById('ipInfo');
+  var catList = document.getElementById('catList');
+  var catCount = document.getElementById('catCount');
+  var siteGrid = document.getElementById('siteGrid');
+  var sidebar = document.getElementById('sidebar');
+  var mobileToggle = document.getElementById('mobileToggle');
+  var catListWrap = document.getElementById('catListWrap');
+
+  var currentEngine = ENGINES[0];
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  /* ---------- 搜索引擎下拉 ---------- */
+  function renderEngineMenu() {
+    engineMenu.innerHTML = ENGINES.map(function (e) {
+      var active = e.id === currentEngine.id ? ' active' : '';
+      return '<button type="button" class="engine-option' + active + '" role="option" aria-selected="' +
+        (e.id === currentEngine.id) + '" data-engine="' + e.id + '">' +
+        '<span class="engine-dot" style="background:' + e.color + '"></span>' +
+        '<span>' + escapeHtml(e.name) + '</span>' +
+        '<span class="check">✓</span>' +
+        '</button>';
+    }).join('');
+  }
+
+  function closeEngineMenu() {
+    engineMenu.classList.remove('open');
+    enginePicker.setAttribute('aria-expanded', 'false');
+    engineBtn.setAttribute('aria-expanded', 'false');
+  }
+
+  function toggleEngineMenu() {
+    var willOpen = !engineMenu.classList.contains('open');
+    engineMenu.classList.toggle('open', willOpen);
+    enginePicker.setAttribute('aria-expanded', String(willOpen));
+    engineBtn.setAttribute('aria-expanded', String(willOpen));
+  }
+
+  function selectEngine(id) {
+    var found = ENGINES.filter(function (e) { return e.id === id; })[0];
+    if (!found) return;
+    currentEngine = found;
+    engineLabel.textContent = found.name;
+    engineDot.style.background = found.color;
+    searchInput.placeholder = '在' + found.name + '中搜索…';
+    renderEngineMenu();
+    closeEngineMenu();
+    searchInput.focus();
+  }
+
+  engineBtn.addEventListener('click', function (ev) {
+    ev.stopPropagation();
+    toggleEngineMenu();
+  });
+
+  engineMenu.addEventListener('click', function (ev) {
+    var opt = ev.target.closest('.engine-option');
+    if (!opt) return;
+    selectEngine(opt.getAttribute('data-engine'));
+  });
+
+  document.addEventListener('click', function (ev) {
+    if (!enginePicker.contains(ev.target)) closeEngineMenu();
+  });
+
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape') closeEngineMenu();
+  });
+
+  /* ---------- 搜索提交 ---------- */
+  searchForm.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var q = searchInput.value.trim();
+    if (!q) {
+      searchInput.focus();
+      searchInput.style.transform = 'translateX(3px)';
+      setTimeout(function () { searchInput.style.transform = ''; }, 120);
+      return;
+    }
+    window.open(currentEngine.url + encodeURIComponent(q), '_blank', 'noopener');
+  });
+
+  /* ---------- 左侧分类目录（纯目录，仅切换右侧分类） ---------- */
+  function renderCategories() {
+    catList.innerHTML = CATEGORIES.map(function (c, idx) {
+      var active = idx === 0 ? ' open' : '';
+      return '<li class="cat-item' + active + '" data-cat="' + escapeHtml(c.id) + '">' +
+        '<button type="button" class="cat-btn">' +
+          '<span class="cat-icon">' + c.icon + '</span>' +
+          '<span class="cat-name">' + escapeHtml(c.name) + '</span>' +
+        '</button>' +
+      '</li>';
+    }).join('');
+    var total = CATEGORIES.reduce(function (n, c) { return n + c.sites.length; }, 0);
+    catCount.textContent = CATEGORIES.length + ' 类 · ' + total + ' 站';
+  }
+
+  function renderSites(catId) {
+    var cat = CATEGORIES.filter(function (c) { return c.id === catId; })[0];
+    if (!cat || !cat.sites.length) {
+      siteGrid.innerHTML = '<div class="empty">暂无该分类的网站</div>';
+      return;
+    }
+    siteGrid.innerHTML = cat.sites.map(function (s) {
+      return '<a class="card" href="' + escapeHtml(s.url) + '" target="_blank" rel="noopener">' +
+        escapeHtml(s.name) + '</a>';
+    }).join('');
+  }
+
+  catList.addEventListener('click', function (ev) {
+    var btn = ev.target.closest('.cat-btn');
+    if (!btn) return;
+    var item = btn.parentElement;
+    var catId = item.getAttribute('data-cat');
+    if (item.classList.contains('open')) return;
+
+    Array.prototype.forEach.call(catList.children, function (li) {
+      li.classList.remove('open');
+    });
+    item.classList.add('open');
+    renderSites(catId);
+
+    // 移动端切换分类后收起目录
+    if (window.matchMedia('(max-width: 900px)').matches) {
+      sidebar.classList.remove('expanded');
+      mobileToggle.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  /* ---------- 移动端目录开关 ---------- */
+  mobileToggle.addEventListener('click', function () {
+    var expanded = sidebar.classList.toggle('expanded');
+    mobileToggle.setAttribute('aria-expanded', String(expanded));
+  });
+
+  /* ---------- 时钟 ---------- */
+  function tickClock() {
+    var d = new Date();
+    var p = function (n) { return n < 10 ? '0' + n : String(n); };
+    var wd = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'][d.getDay()];
+    document.getElementById('clock').textContent =
+      d.getMonth() + 1 + '月' + d.getDate() + '日 ' + wd + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+  }
+
+  /* ---------- IP 与归属地 ---------- */
+  function setIpText(ip, place) {
+    var ipTxt = ip ? String(ip) : '未知 IP';
+    var placeTxt = place ? String(place) : '未知地点';
+    ipInfo.textContent = ipTxt + ' · ' + placeTxt;
+    ipInfo.title = '当前 IP：' + ipTxt + '　归属地：' + placeTxt;
+  }
+
+  function loadIpInfo() {
+    if (!('fetch' in window)) { ipInfo.textContent = '当前浏览器不支持定位'; return; }
+    var apis = [
+      { url: 'https://ipapi.co/json/', pick: function (d) { return { ip: d.ip, place: [d.country_name, d.region, d.city].filter(Boolean).join(' ') }; } },
+      { url: 'https://ipwho.is/', pick: function (d) { return { ip: d.ip, place: [d.country, d.region, d.city].filter(Boolean).join(' ') }; } },
+      { url: 'https://api.ip.sb/geoip', pick: function (d) { return { ip: d.ip, place: [d.country, d.region, d.city].filter(Boolean).join(' ') }; } }
+    ];
+    var idx = 0;
+    function tryNext() {
+      if (idx >= apis.length) { ipInfo.textContent = 'IP 获取失败，已跳过'; return; }
+      var api = apis[idx++];
+      var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 5000);
+      fetch(api.url, ctrl ? { signal: ctrl.signal } : {})
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          clearTimeout(timer);
+          var res = api.pick(d || {});
+          if (!res || !res.ip) { tryNext(); return; }
+          setIpText(res.ip, res.place);
+        })
+        .catch(function () { clearTimeout(timer); tryNext(); });
+    }
+    tryNext();
+  }
+
+  /* ---------- 初始化 ---------- */
+  renderEngineMenu();
+  renderCategories();
+  renderSites(CATEGORIES[0].id);
+  tickClock();
+  setInterval(tickClock, 1000);
+  loadIpInfo();
+
+  // 品牌标识：回到首页并重置页面状态
+  var brandHome = document.getElementById('brandHome');
+  if (brandHome) {
+    brandHome.addEventListener('click', function (e) {
+      if (brandHome.getAttribute('href') === './index.html' && location.pathname.indexOf('index.html') === -1) {
+        return; // 已经是站点根路径，交给浏览器默认跳转
+      }
+      e.preventDefault();
+      window.location.href = './index.html';
+    });
+  }
+
+  // 页脚：上一页 / 下一页 / 回到首页
+  var footPrev = document.getElementById('footPrev');
+  var footNext = document.getElementById('footNext');
+  var footHome = document.getElementById('footHome');
+
+  if (footPrev) {
+    footPrev.addEventListener('click', function (e) {
+      e.preventDefault();
+      if (window.history.length > 1) { window.history.back(); }
+      else { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    });
+  }
+  if (footNext) {
+    footNext.addEventListener('click', function (e) {
+      e.preventDefault();
+      if (window.history.length > 1) { window.history.forward(); }
+      else { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    });
+  }
+  if (footHome) {
+    footHome.addEventListener('click', function (e) {
+      e.preventDefault();
+      window.location.href = './index.html';
+    });
+  }
+})();
+</script>
+</body>
+</html>
