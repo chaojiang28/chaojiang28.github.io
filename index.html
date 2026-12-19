@@ -254,7 +254,7 @@
 <body>
   <div class="app">
   <header class="topbar">
-    <a class="brand" href="https://chaojiang28.github.io/index.html" id="brandHome" title="回到首页">
+    <a class="brand" href="https://chaojiang28.github.io" id="brandHome" title="回到首页">
       <div class="brand-mark">i</div>
       <span>i标签</span>
     </a>
@@ -303,7 +303,8 @@
     <footer class="site-footer">
     <span>© 2026 i标签 · *本站郑重承诺*：本站全部内容均来源于互联网，仅作学习研究参考，绝不用于任何商业用途，本站对站内链接内容不承担任何责任</span>
     <div class="foot-links">
-      <a href="https://chaojiang28.github.io/2" id="footHome">---</a>
+      <a href="https://chaojiang28.github.io/2" id="footHome">github</a>
+      <a href="https://zzyq.netlify.app" id="footHome">netlify</a>
     </div>
   </footer>
 </div>
@@ -344,12 +345,12 @@
       id: 'c2', icon: '', name: "邮箱·常用",
       sites: [
         { name: "github", url: "https://github.com" },
+        { name: "netlify", url: "https://zzyq.netlify.app" },
         { name: "微信", url: "https://wx.qq.com" },
         { name: "163", url: "https://email.163.com" },
         { name: "2925", url: "https://www.2925.com/login/" },
         { name: "tutamail", url: "https://tuta.com/zh-hans" },
         { name: "dnshe163f4*", url: "https://www.dnshe.com/" },
-        { name: "   ", url: "https://" },
         { name: "   ", url: "https://" },
         { name: "   ", url: "https://" },
         { name: "   ", url: "https://" },
@@ -921,7 +922,7 @@
   setInterval(tickClock, 1000);
   loadIpCity();
 
-  // 页脚：旧版
+  // 页脚：github
   var footHome = document.getElementById('footHome');
   if (footHome) {
     footHome.addEventListener('click', function (e) {
