@@ -260,7 +260,7 @@
     </a>
     <div class="topbar-meta">
       <span class="clock" id="clock">--:--:--</span>
-      <span class="ip-info">IP 定位中…</span>
+      <span class="ip-info" id="ipInfo">定位中…</span>
     </div>
   </header>
   <main>
@@ -814,12 +814,112 @@
       d.getMonth() + 1 + '月' + d.getDate() + '日 ' + wd + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
   }
 
+ /* ---------- IP 地点（仅显示中文城市） ---------- */
+  var ipInfo = document.getElementById('ipInfo');
+
+  function setIpText(city) {
+    if (!ipInfo) return;
+    ipInfo.textContent = city || '未知地点';
+    ipInfo.title = ipInfo.textContent;
+  }
+
+  // 部分接口返回英文城市名，统一转成中文
+  var CITY_ZH = {
+    'beijing': '北京', 'shanghai': '上海', 'guangzhou': '广州', 'shenzhen': '深圳',
+    'hangzhou': '杭州', 'nanjing': '南京', 'suzhou': '苏州', 'wuhan': '武汉',
+    'chengdu': '成都', 'chongqing': '重庆', 'tianjin': '天津', 'xian': '西安',
+    "xi'an": '西安', 'zhengzhou': '郑州', 'jinan': '济南', 'qingdao': '青岛',
+    'changsha': '长沙', 'hefei': '合肥', 'fuzhou': '福州', 'xiamen': '厦门',
+    'nanchang': '南昌', 'shenyang': '沈阳', 'dalian': '大连', 'harbin': '哈尔滨',
+    'changchun': '长春', 'shijiazhuang': '石家庄', 'taiyuan': '太原', 'kunming': '昆明',
+    'guiyang': '贵阳', 'nanning': '南宁', 'haikou': '海口', 'lanzhou': '兰州',
+    'yinchuan': '银川', 'xining': '西宁', 'urumqi': '乌鲁木齐', 'huhehaote': '呼和浩特',
+    'hohhot': '呼和浩特', 'lhasa': '拉萨', 'ningbo': '宁波', 'wuxi': '无锡',
+    'wenzhou': '温州', 'foshan': '佛山', 'dongguan': '东莞', 'hong kong': '香港',
+    'hongkong': '香港', 'macau': '澳门', 'macao': '澳门', 'taipei': '台北',
+    'tokyo': '东京', 'osaka': '大阪', 'seoul': '首尔', 'singapore': '新加坡',
+    'bangkok': '曼谷', 'los angeles': '洛杉矶', 'san francisco': '旧金山',
+    'new york': '纽约', 'seattle': '西雅图', 'london': '伦敦', 'frankfurt': '法兰克福',
+    'paris': '巴黎', 'amsterdam': '阿姆斯特丹', 'sydney': '悉尼', 'toronto': '多伦多'
+  };
+
+  // 已是中文则原样返回，否则查表转中文
+  function toChineseCity(raw) {
+    var name = String(raw || '').replace(/\s+/g, ' ').trim();
+    if (!name) return '';
+    if (/[\u4e00-\u9fa5]/.test(name)) return name;
+    var key = name.toLowerCase();
+    if (CITY_ZH[key]) return CITY_ZH[key];
+    // 形如 “Zhengzhou, Henan” 时取第一段
+    var head = key.split(/[,，]/)[0].trim();
+    return CITY_ZH[head] || '';
+  }
+
+  function pickCity(data) {
+    if (!data || typeof data !== 'object') return '';
+    var cand = [
+      data.city, data.province, data.region, data.regionName,
+      data.data && data.data.city, data.data && data.data.region,
+      data.location && data.location.city, data.location && data.location.region
+    ];
+    for (var i = 0; i < cand.length; i++) {
+      var zh = toChineseCity(cand[i]);
+      if (zh) return zh;
+    }
+    return '';
+  }
+
+  function loadIpCity() {
+    if (!ipInfo) return;
+    var apis = [
+      { url: 'https://myip.ipip.net/json', type: 'json' },
+      { url: 'https://api.ip.sb/geoip', type: 'json' },
+      { url: 'https://ipapi.co/json/', type: 'json' },
+      { url: 'https://ipwho.is/', type: 'json' }
+    ];
+    var idx = 0;
+    var done = false;
+
+    function finish(city) {
+      if (done) return;
+      done = true;
+      setIpText(city);
+    }
+
+    function next() {
+      if (done) return;
+      if (idx >= apis.length) { finish(''); return; }
+      var api = apis[idx++];
+      var ctrl = window.AbortController ? new AbortController() : null;
+      var timer = setTimeout(function () {
+        if (ctrl) ctrl.abort();
+      }, 4000);
+      fetch(api.url, { signal: ctrl ? ctrl.signal : undefined, credentials: 'omit' })
+        .then(function (res) {
+          if (!res.ok) throw new Error('bad status');
+          return res.json();
+        })
+        .then(function (data) {
+          clearTimeout(timer);
+          var city = pickCity(data);
+          if (city) finish(city); else next();
+        })
+        .catch(function () {
+          clearTimeout(timer);
+          next();
+        });
+    }
+
+    next();
+  }
+
   /* ---------- 初始化 ---------- */
   renderEngineMenu();
   renderCategories();
   renderSites(CATEGORIES[0].id);
   tickClock();
   setInterval(tickClock, 1000);
+  loadIpCity();
 
   // 页脚：旧版
   var footHome = document.getElementById('footHome');
