@@ -1,0 +1,158 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>搜索-还得是强哥</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;min-height:100vh;min-height:100dvh;
+background:#000;color:#fff;
+font-family:Arial,"Microsoft YaHei",sans-serif;
+display:flex;align-items:center;justify-content:center
+}
+main{width:min(560px,calc(100% - 36px));text-align:center}
+h1{margin:0 0 25px;font-size:18px;font-weight:500;
+color:#398bff;letter-spacing:1px}
+.search{display:flex;height:48px;border:1px solid #292929;
+border-radius:9px;background:#111}
+.search:focus-within{border-color:#398bff}
+.picker{position:relative;flex:none}
+.engine{height:100%;padding:0 13px;border:0;background:none;
+color:#70aaff;font-size:14px;cursor:pointer;white-space:nowrap}
+.input{flex:1;min-width:0;border:0;outline:0;
+background:transparent;color:#fff;font-size:15px;padding:0 10px}
+.submit{flex:none;border:0;border-radius:0 8px 8px 0;
+padding:0 18px;background:#2878ed;color:#fff;
+font-size:14px;cursor:pointer}
+.submit:hover{background:#398bff}
+.menu{display:none;position:absolute;top:100%;left:0;z-index:10;
+width:min(540px,calc(100vw - 24px));margin-top:1px;padding:10px;
+background:#111;border:1px solid #303030;border-radius:8px;
+box-shadow:0 8px 25px #000a;
+grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;text-align:left}
+.menu.show{display:grid}
+.column{display:flex;flex-direction:column;gap:3px;min-width:0}
+.column button,.column a{
+display:block;min-width:0;padding:10px 3px;border:0;
+border-radius:5px;background:transparent;color:#ccc;
+font-size:13px;text-align:center;text-decoration:none;
+cursor:pointer;overflow-wrap:anywhere
+}
+.column button:hover,.column a:hover,.column button.active{
+background:#202e43;color:#65a5ff
+}
+@media(max-width:420px){
+.menu{padding:6px;gap:2px}
+.column button,.column a{font-size:12px;padding:10px 1px}
+.engine{padding:0 9px}
+.submit{padding:0 12px}
+}
+</style>
+</head>
+<body>
+<main>
+<h1>搜索<a href="https://chaojiang28.github.io/index01.html" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;">-还得是强哥</a></h1>
+<form class="search" id="searchForm">
+<div class="picker">
+<button class="engine" type="button" id="engineBtn">百度⌄</button>
+<div class="menu" id="menu">
+
+<!-- 第一列：搜索引擎选择 -->
+<div class="column" id="searchEngines">
+<button type="button" data-id="0" class="active">百度</button>
+<button type="button" data-id="1">必应</button>
+<button type="button" data-id="2">秘塔</button>
+<button type="button" data-id="3">搜狗</button>
+<button type="button" data-id="4">360</button>
+
+
+</div>
+
+<!-- 第二列：网站直达 -->
+<div class="column">
+<a href="https://olabiba.com/" target="_blank" rel="noopener">olabiba</a>
+<a href="https://alice.yandex.ru/media" target="_blank" rel="noopener">yandex</a>
+<a href="https://free.xyhelper.cn/list" target="_blank" rel="noopener">choose-car</a>
+<a href="https://yep.com/" target="_blank" rel="noopener">yep</a>
+<a href="https://www.mojeek.com/" target="_blank" rel="noopener">mojeek</a>
+<a href="https://onionsearchengine.com/" target="_blank" rel="noopener">onion</a>
+</div>
+
+<!-- 第三列：网站直达 -->
+<div class="column">
+<a href="https://notrack.ai/" target="_blank" rel="noopener">notrack.ai</a>
+<a href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a>
+<a href="https://www.google.com/" target="_blank" rel="noopener">Google</a>
+<a href="https://www.bing.com/" target="_blank" rel="noopener">bing</a>
+<a href="https://duckduckgo.com/" target="_blank" rel="noopener">duckduckgo</a>
+<a href="https://search.brave.com/" target="_blank" rel="noopener">brave</a>
+<a href="https://www.startpage.com/" target="_blank" rel="noopener">startpage</a>
+<a href="https://gibiru.com/" target="_blank" rel="noopener">gibiru</a>
+<a href="https://www.qwant.com/" target="_blank" rel="noopener">Qwant</a>
+</div>
+
+<!-- 第四列：网站直达 -->
+<div class="column">
+<a href="https://" target="_blank" rel="noopener">...</a>
+</div>
+
+<!-- 第五列：网站直达 -->
+<div class="column">
+<a href="https://" target="_blank" rel="noopener">...</a>
+</div>
+
+</div>
+</div>
+<input class="input" id="query" type="search" autocomplete="off" required>
+<button class="submit" type="submit">搜索</button>
+</form>
+</main>
+
+<script>
+const engines=[
+["百度","https://www.baidu.com/s?wd="],
+["必应","https://www.bing.com/search/?q="],
+["秘塔","https://metaso.cn/?q="],
+["搜狗","https://www.sogou.com/web?query="],
+["360","https://www.so.com/s?q="]
+];
+
+const btn=document.getElementById("engineBtn");
+const menu=document.getElementById("menu");
+const form=document.getElementById("searchForm");
+const input=document.getElementById("query");
+let selected=0;
+
+btn.onclick=()=>menu.classList.toggle("show");
+
+menu.onclick=e=>{
+const item=e.target.closest("button[data-id]");
+if(!item)return;
+selected=Number(item.dataset.id);
+btn.textContent=engines[selected][0]+"⌄";
+menu.querySelectorAll("#searchEngines button").forEach(b=>
+b.classList.toggle("active",b===item));
+menu.classList.remove("show");
+input.focus();
+};
+
+document.addEventListener("click",e=>{
+if(!e.target.closest(".picker"))menu.classList.remove("show");
+});
+
+document.addEventListener("keydown",e=>{
+if(e.key==="Escape")menu.classList.remove("show");
+});
+
+form.onsubmit=e=>{
+e.preventDefault();
+const q=input.value.trim();
+if(!q)return;
+location.href=engines[selected][1]+encodeURIComponent(q);
+};
+</script>
+</body>
+</html>
